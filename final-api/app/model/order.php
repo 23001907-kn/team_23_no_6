@@ -1,0 +1,71 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/../common/mail.php';
+class OrderModel {
+    public function __construct(private PDO $db) {}
+    public function listForUser(int $uid, ?int $status, int $limit, int $offset): array {
+        $where=' WHERE o.user_id=:uid'; $params=['uid'=>$uid];
+        if ($status !== null) { $where.=' AND o.status=:status'; $params['status']=$status; }
+        $q=$this->db->prepare('SELECT COUNT(*) FROM orders o'.$where); $q->execute($params); $total=(int)$q->fetchColumn();
+        $q=$this->db->prepare('SELECT o.id,o.order_code,o.total_amount,o.status,o.created,COALESCE((SELECT SUM(d.quantity) FROM order_details d WHERE d.order_id=o.id),0) AS item_count FROM orders o'.$where.' ORDER BY o.created DESC,o.id DESC LIMIT :lim OFFSET :off');
+        foreach ($params as $key=>$value) $q->bindValue(':'.$key,$value,PDO::PARAM_INT); $q->bindValue(':lim',$limit,PDO::PARAM_INT); $q->bindValue(':off',$offset,PDO::PARAM_INT); $q->execute();
+        return ['items'=>$q->fetchAll(),'total'=>$total];
+    }
+    public function detail(int $id, array $actor): array {
+        $q=$this->db->prepare('SELECT o.id,o.order_code,o.user_id,o.receiver_name,o.phone,o.address,o.note,o.total_amount,o.status,o.cancel_reason,o.created,u.name AS customer_name,u.email FROM orders o JOIN users u ON u.id=o.user_id WHERE o.id=?'); $q->execute([$id]); $order=$q->fetch();
+        if (!$order || ($actor['role']==='user' && (int)$order['user_id']!==(int)$actor['id'])) throw new ApiException(404,'Không tìm thấy đơn hàng.');
+        $q=$this->db->prepare('SELECT product_name,price,quantity FROM order_details WHERE order_id=? ORDER BY id'); $q->execute([$id]); $order['items']=$q->fetchAll();
+        $q=$this->db->prepare('SELECT from_status,to_status,actor_type,note,created FROM order_histories WHERE order_id=? ORDER BY id'); $q->execute([$id]); $order['history']=$q->fetchAll(); return $order;
+    }
+    public function validateDelivery(array $input): array {
+        $data=[]; $errors=[];
+        foreach (['receiver_name'=>50,'phone'=>15,'address'=>250,'note'=>500] as $key=>$max) {
+            $value=$input[$key] ?? ''; if (!is_string($value)) { $errors[$key]='Dữ liệu không hợp lệ.'; continue; }
+            $value=trim($value); if (($key !== 'note' && $value === '') || mb_strlen($value)>$max) $errors[$key]='Thông tin bắt buộc hoặc vượt độ dài cho phép.'; $data[$key]=$value;
+        }
+        if (isset($data['phone']) && !preg_match('/^0[0-9]{9,10}$/D',$data['phone'])) $errors['phone']='Số điện thoại phải có 10–11 chữ số và bắt đầu bằng 0.';
+        if ($errors) throw new ApiException(422,'Kiểm tra thông tin giao hàng.',$errors);
+        return $data;
+    }
+    public function checkout(array $user, array $input): array {
+        $data=$this->validateDelivery($input);
+        $this->db->beginTransaction();
+        try {
+            $q=$this->db->prepare('SELECT c.id,c.quantity,p.id AS product_id,p.name,p.price,p.quantity AS stock,k.visible_flag FROM carts c JOIN products p ON p.id=c.product_id JOIN categories k ON k.id=p.category_id WHERE c.user_id=? ORDER BY p.id FOR UPDATE'); $q->execute([$user['id']]); $items=$q->fetchAll();
+            if (!$items) throw new ApiException(422,'Giỏ hàng đang trống.');
+            $total=0;
+            foreach ($items as $item) { if ((int)$item['visible_flag']!==1 || (int)$item['quantity']<1 || (int)$item['stock']<(int)$item['quantity']) throw new ApiException(409,'Sản phẩm không còn đủ hàng hoặc đã bị ẩn.'); $total+=(int)$item['price']*(int)$item['quantity']; }
+            if ($total>2147483647) throw new ApiException(422,'Tổng tiền vượt giới hạn.');
+            $code=null;
+            for ($attempt=0;$attempt<30;$attempt++) {
+                $candidate='OD'.date('Ymd').'-'.str_pad((string)random_int(0,9999),4,'0',STR_PAD_LEFT);
+                try { $q=$this->db->prepare('INSERT INTO orders(order_code,user_id,receiver_name,phone,address,note,total_amount,status) VALUES(?,?,?,?,?,?,?,1)'); $q->execute([$candidate,$user['id'],$data['receiver_name'],$data['phone'],$data['address'],$data['note'],$total]); $code=$candidate; break; }
+                catch (PDOException $e) { if ($e->getCode() !== '23000') throw $e; }
+            }
+            if ($code===null) throw new ApiException(503,'Không tạo được mã đơn hàng, vui lòng thử lại.');
+            $id=(int)$this->db->lastInsertId();
+            $stock=$this->db->prepare('UPDATE products SET quantity=quantity-? WHERE id=? AND quantity>=?');
+            $detail=$this->db->prepare('INSERT INTO order_details(order_id,product_id,product_name,price,quantity) VALUES(?,?,?,?,?)');
+            foreach ($items as $item) { $stock->execute([$item['quantity'],$item['product_id'],$item['quantity']]); if ($stock->rowCount()!==1) throw new ApiException(409,'Tồn kho đã thay đổi.'); $detail->execute([$id,$item['product_id'],$item['name'],$item['price'],$item['quantity']]); }
+            $q=$this->db->prepare('INSERT INTO order_histories(order_id,from_status,to_status,actor_type,actor_id,note) VALUES(?,NULL,1,1,?,?)'); $q->execute([$id,$user['id'],'Mới đặt']);
+            $q=$this->db->prepare('DELETE FROM carts WHERE user_id=?'); $q->execute([$user['id']]); $this->db->commit();
+        } catch (Throwable $e) { if ($this->db->inTransaction()) $this->db->rollBack(); throw $e; }
+        $sent=send_mail($user['email'],'Xác nhận đơn hàng '.$code,'Đơn hàng '.$code.' đã được tạo. Tổng tiền: '.$total.' đồng.');
+        return ['id'=>$id,'order_code'=>$code,'mail_sent'=>$sent];
+    }
+    public function transition(int $id, array $actor, int $to, string $reason): bool {
+        $this->db->beginTransaction();
+        try {
+            $q=$this->db->prepare('SELECT o.*,u.email FROM orders o JOIN users u ON u.id=o.user_id WHERE o.id=? FOR UPDATE'); $q->execute([$id]); $order=$q->fetch();
+            if (!$order || ($actor['role']==='user' && (int)$order['user_id']!==(int)$actor['id'])) throw new ApiException(404,'Không tìm thấy đơn hàng.');
+            $from=(int)$order['status']; $cancel=$to===9;
+            if ($actor['role']==='user' && (!$cancel || $from!==1)) throw new ApiException(409,'Không thể hủy đơn này.');
+            if ($actor['role']==='admin' && !(($from===1 && in_array($to,[2,9],true)) || ($from===2 && in_array($to,[3,9],true)))) throw new ApiException(409,'Trạng thái đơn đã thay đổi hoặc không hợp lệ.');
+            if ($cancel && ($reason==='' || mb_strlen($reason)>255)) throw new ApiException(422,'Lý do hủy bắt buộc và tối đa 255 ký tự.');
+            $q=$this->db->prepare('UPDATE orders SET status=?,cancel_reason=?,cancelled_by=? WHERE id=? AND status=?'); $q->execute([$to,$cancel?$reason:null,$cancel?($actor['role']==='user'?1:2):null,$id,$from]); if ($q->rowCount()!==1) throw new ApiException(409,'Trạng thái đơn đã thay đổi.');
+            if ($cancel) { $q=$this->db->prepare('SELECT product_id,quantity FROM order_details WHERE order_id=? AND product_id IS NOT NULL ORDER BY product_id'); $q->execute([$id]); $update=$this->db->prepare('UPDATE products SET quantity=quantity+? WHERE id=?'); foreach ($q->fetchAll() as $item) $update->execute([$item['quantity'],$item['product_id']]); }
+            $q=$this->db->prepare('INSERT INTO order_histories(order_id,from_status,to_status,actor_type,actor_id,note) VALUES(?,?,?,?,?,?)'); $q->execute([$id,$from,$to,$actor['role']==='user'?1:2,$actor['id'],$reason]); $this->db->commit();
+        } catch (Throwable $e) { if ($this->db->inTransaction()) $this->db->rollBack(); throw $e; }
+        return send_mail($order['email'],'Cập nhật đơn hàng '.$order['order_code'],'Trạng thái đơn hàng '.$order['order_code'].' đã chuyển sang '.$to.'. '.$reason);
+    }
+}

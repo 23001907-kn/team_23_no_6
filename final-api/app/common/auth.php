@@ -29,3 +29,18 @@ function require_role(string $role): array {
     if ($identity['role'] !== $role) throw new ApiException(403, 'Bạn không có quyền truy cập.');
     return $identity;
 }
+/** A synchronizer token protects all session-bound state changes, including login. */
+function csrf_token(): string {
+    auth_start();
+    if (!isset($_SESSION['csrf']) || !is_string($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+function require_csrf(): void {
+    auth_start();
+    $provided = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    if (!is_string($provided) || !isset($_SESSION['csrf']) || !is_string($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $provided)) {
+        throw new ApiException(403, 'Phiên xác thực không hợp lệ. Vui lòng tải lại trang.');
+    }
+}

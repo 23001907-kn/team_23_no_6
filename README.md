@@ -34,7 +34,9 @@ Tạo tài khoản demo bằng `php final-api/create-demo.php`. Lệnh in mật 
 
 Từ `final-api`: `php -S 127.0.0.1:8000`. Từ `frontend`: `npm install`, rồi `npm run dev -- --host 127.0.0.1`. Nếu PowerShell chặn `npm.ps1`, dùng `npm.cmd`. Sao chép `.env.example` thành `.env.local` nếu cần cấu hình URL API. Mở địa chỉ Vite hiển thị trên terminal. `npm run build` tạo bản build.
 
-Đăng nhập bằng tài khoản demo được tạo, kiểm tra danh mục admin và trang mua hàng; bấm đăng xuất rồi kiểm tra lại quyền. Đây là hướng dẫn dự kiến, chưa phải kết quả kiểm thử.
+Đăng nhập bằng tài khoản demo được tạo, kiểm tra danh mục admin và trang mua hàng; bấm đăng xuất rồi kiểm tra lại quyền. Đây là hướng dẫn dự kiến, chưa phải kết quả kiểm thử. Xem [đối chiếu và kiểm thử từng yêu cầu](docs/kiem-thu-no6.md).
+
+Thư được gửi qua `mail()` của PHP nếu máy chủ đã cấu hình mail transport thật và biến môi trường `SHOP_MAIL_FROM` chứa địa chỉ gửi hợp lệ. Trên Windows/XAMPP cần cấu hình SMTP hoặc sendmail tương ứng trong PHP; không lưu mật khẩu vào repository. Nếu gửi thất bại, mã trả trạng thái thất bại; đặt hàng hoặc đổi trạng thái đã commit vẫn tồn tại. Chưa kiểm thử gửi thư thật.
 
 ## Giới hạn
 

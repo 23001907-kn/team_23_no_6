@@ -4,8 +4,10 @@ require_once __DIR__ . '/../common/auth.php';
 api_init();
 auth_start();
 $action = $_GET['action'] ?? 'session';
+if ($action === 'csrf') { require_method(['GET']); json_response(true, 'CSRF token', ['token' => csrf_token()]); }
 if ($action === 'session') { require_method(['GET']); json_response(true, 'Session', current_identity()); }
 require_method(['POST']);
+require_csrf();
 if ($action === 'logout') { $_SESSION = []; session_regenerate_id(true); json_response(true, 'Đã đăng xuất.'); }
 if ($action !== 'login') throw new ApiException(404, 'Không tìm thấy chức năng.');
 $input = read_json_body();
