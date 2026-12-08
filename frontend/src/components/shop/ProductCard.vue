@@ -1,0 +1,6 @@
+<script setup>
+import { computed } from 'vue'
+const props=defineProps({product:{type:Object,required:true}});defineEmits(['add'])
+const base=(import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/app/controller').replace(/\/app\/controller\/?$/, '')
+const image=computed(()=>props.product.image_url || (props.product.avatar ? `${base}/web/avatar/${encodeURIComponent(props.product.avatar)}` : ''))
+</script><template><article class="product-card"><div class="product-image"><img v-if="image" :src="image" :alt="product.name"><span v-else aria-hidden="true">◇</span><small v-if="Number(product.quantity)===0">Hết hàng</small></div><div class="product-body"><small>{{product.category || 'Sản phẩm'}}</small><h3>{{product.name}}</h3><p>{{product.description}}</p><div class="product-price">{{Number(product.price).toLocaleString('vi-VN')}} đ</div><div class="product-bottom"><span>Còn {{product.quantity}} sản phẩm</span><button :disabled="Number(product.quantity)===0" @click="$emit('add',product)">Thêm vào giỏ</button></div></div></article></template>
