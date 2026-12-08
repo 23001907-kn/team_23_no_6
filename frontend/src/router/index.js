@@ -7,21 +7,30 @@ import Home from '../views/Home.vue'
 import Placeholder from '../views/Placeholder.vue'
 import Cart from '../views/Cart.vue'
 import MyOrders from '../views/MyOrders.vue'
+const preview = import.meta.env.MODE === 'layout'
 const routes = [
   { path: '/', redirect: '/shop' }, { path: '/login', component: Login }, { path: '/shop', component: Shop },
   { path: '/admin', component: Home, meta: { role: 'admin', title: 'Trang chủ quản trị' } },
   { path: '/admin/categories', component: Categories, meta: { role: 'admin' } },
-  ...['products','orders','reports','users'].map(p => ({ path: `/admin/${p}`, component: Placeholder, meta: { role: 'admin', title: p } })),
+  ...['products','orders','reports','users'].map(p => ({ path: `/admin/${p}`, component: Placeholder, meta: { role: 'admin', title: ({ products: 'Sản phẩm', orders: 'Đơn hàng', reports: 'Báo cáo bán hàng', users: 'Quản lý người dùng' })[p] } })),
   { path: '/user', component: Home, meta: { role: 'user', title: 'Trang chủ người dùng' } },
   { path: '/cart', component: Cart, meta: { role: 'user' } },
   { path: '/checkout', redirect: '/cart' },
   { path: '/my-orders', component: MyOrders, meta: { role: 'user' } },
-  { path: '/profile', component: Placeholder, meta: { role: 'user', title: 'profile' } },
+  { path: '/profile', component: Placeholder, meta: { role: 'user', title: 'Hồ sơ cá nhân' } },
   { path: '/:pathMatch(.*)*', component: Placeholder, meta: { title: 'Không tìm thấy trang' } },
 ]
+if (preview) {
+  for (const route of routes) {
+    if ([Categories, Cart, MyOrders, Login].includes(route.component)) {
+      route.component = Placeholder
+      route.meta = { ...route.meta, title: ({ '/shop': 'Mua hàng', '/admin/categories': 'Danh mục', '/cart': 'Giỏ hàng', '/my-orders': 'Đơn hàng của tôi', '/login': 'Đăng nhập' })[route.path] }
+    }
+  }
+}
 const router = createRouter({ history: createWebHistory(), routes })
 router.beforeEach(async to => {
-  if (!to.meta.role) return true
+  if (preview || !to.meta.role) return true
   try { const user = await api('auth.php?action=session'); if (!user || user.role !== to.meta.role) return '/login'; return true } catch { return '/login' }
 })
 export default router

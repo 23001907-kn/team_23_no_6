@@ -1,0 +1,1 @@
+<script setup>defineProps({title:{type:String,default:'Chưa có dữ liệu'},description:String})</script><template><div class="empty-state"><span aria-hidden="true">◇</span><strong>{{title}}</strong><p>{{description}}</p><slot /></div></template>

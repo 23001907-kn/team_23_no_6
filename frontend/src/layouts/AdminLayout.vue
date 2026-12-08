@@ -1,0 +1,12 @@
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { api } from '../services/api.js'
+import AppIcon from '../components/common/AppIcon.vue'
+const route=useRoute(), router=useRouter(), user=ref(null), expanded=ref(false), dropdown=ref(false), preview=import.meta.env.MODE==='layout'
+const links=[['/admin','Tổng quan','dashboard'],['/admin/categories','Danh mục','category'],['/admin/products','Sản phẩm','package'],['/admin/orders','Đơn hàng','cart'],['/admin/reports','Báo cáo bán hàng','chart'],['/admin/users','Quản lý người dùng','users']]
+async function refresh(){if(preview){user.value={login_id:'Admin minh họa'};return} try{user.value=await api('auth.php?action=session')}catch{user.value=null}}
+async function logout(){try{await api('auth.php?action=logout',{method:'POST'});user.value=null;await router.push('/login')}catch(e){alert(e.message)}}
+let off;onMounted(()=>{refresh();off=router.afterEach(()=>{expanded.value=false;dropdown.value=false;refresh()})});onUnmounted(()=>off?.())
+</script>
+<template><div class="admin-shell" :class="{'sidebar-open':expanded}"><aside class="sidebar" id="admin-sidebar"><RouterLink to="/admin" class="side-brand"><span>Mini Shop<small>Admin Dashboard</small></span></RouterLink><nav aria-label="Menu quản trị"><RouterLink v-for="[url,label,icon] in links" :key="url" :to="url" :class="{active:route.path===url}"><AppIcon :name="icon" class="nav-icon" />{{label}}</RouterLink></nav><div class="sidebar-bottom">Mini Shop <span>·</span> No. 06</div></aside><button v-if="expanded" class="sidebar-backdrop" aria-label="Đóng menu" @click="expanded=false"></button><div class="admin-main"><header class="admin-header"><div class="header-title"><button class="icon-button" aria-label="Mở hoặc đóng menu" aria-controls="admin-sidebar" :aria-expanded="expanded" @click="expanded=!expanded"><AppIcon name="menu" /></button><div><strong>{{route.meta.title || 'Danh mục'}}</strong></div></div><div class="account"><button class="account-button" :aria-expanded="dropdown" @click="dropdown=!dropdown"><span class="avatar">A</span><span>{{user?.login_id || user?.name || 'Quản trị'}}</span><AppIcon name="chevron" :size="16" /></button><div v-if="dropdown" class="account-menu"><button v-if="!preview" @click="logout">Đăng xuất</button><span v-else>Chế độ xem giao diện</span></div></div></header><main class="admin-content"><slot /></main></div></div></template>
