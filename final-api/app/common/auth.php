@@ -5,7 +5,10 @@ require_once __DIR__ . '/db.php';
 function auth_start(): void {
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
-        session_start();
+        if (!session_start()) {
+            error_log('Unable to start session; check PHP session storage permissions.');
+            throw new ApiException(500, 'Không thể khởi tạo phiên đăng nhập.');
+        }
     }
 }
 function current_identity(): ?array {
@@ -19,7 +22,7 @@ function current_identity(): ?array {
         $record = $q->fetch();
         if (!$record || (int) $record[$role === 'admin' ? 'actived_flag' : 'status'] !== 1) { unset($_SESSION[$role]); return null; }
         unset($record['actived_flag'], $record['status']);
-        return $record + ['role' => $role];
+        return $record + ['role' => $role, 'logged_in_at' => $_SESSION[$role]['logged_in_at'] ?? null];
     }
     return null;
 }

@@ -26,18 +26,26 @@ mysql -u root -p final_course < sql/schema.sql
 mysql -u root -p final_course < sql/seed.sql
 ```
 
-Trong PowerShell, nếu toán tử `<` không được hỗ trợ, dùng `cmd /c "mysql -u root -p final_course < sql\schema.sql"` và tương tự với `seed.sql`. Hai file không xóa dữ liệu nhưng chỉ dành cho database mới; không import lại vào database có dữ liệu. Cấu trúc đã được chuẩn bị nhưng chưa kiểm thử trên MySQL.
+Trong PowerShell, nếu toán tử `<` không được hỗ trợ, dùng `cmd /c "mysql -u root -p final_course < sql\schema.sql"` và tương tự với `seed.sql`. Hai file không xóa dữ liệu nhưng chỉ dành cho database mới; không import lại vào database có dữ liệu. Đã kiểm tra import trên MariaDB 10.4.32 vào database thử nghiệm mới.
 
-Tạo tài khoản demo bằng `php final-api/create-demo.php`. Lệnh in mật khẩu ngẫu nhiên một lần: admin `demo_admin`, user `demo@example.test`. Chỉ dùng cho database demo cục bộ; lưu mật khẩu tạm an toàn, không commit đầu ra. Lệnh không ghi đè tài khoản có sẵn.
+Seed tạo sẵn tài khoản dùng **chỉ cho môi trường thử nghiệm** với mật khẩu `MiniShopDemo2026`: admin `demo_admin`, user `demo@example.test` và `demo2@example.test`. `inactive@example.test` chưa kích hoạt; `locked@example.test` bị khóa. Mật khẩu lưu trong DB dưới dạng hash PHP. Không dùng các tài khoản này trên môi trường thật. Không chạy `create-demo.php` sau seed vì tài khoản demo đã tồn tại.
 
 ## Chạy
 
-Từ `final-api`: `php -S 127.0.0.1:8000`. Từ `frontend`: `npm install`, rồi `npm run dev -- --host 127.0.0.1`. Nếu PowerShell chặn `npm.ps1`, dùng `npm.cmd`. Sao chép `.env.example` thành `.env.local` nếu cần cấu hình URL API. Mở địa chỉ Vite hiển thị trên terminal. `npm run build` tạo bản build.
+Từ `final-api`: `php -S 127.0.0.1:8000`. Nếu PHP/XAMPP không ghi được session hoặc tệp upload vào `C:\xampp\tmp`, dùng PowerShell `php -d "session.save_path=$env:TEMP" -d "upload_tmp_dir=$env:TEMP" -d display_errors=0 -S 127.0.0.1:8000`. Từ `frontend`: `npm install`, rồi `npm run dev -- --host 127.0.0.1`. Nếu PowerShell chặn `npm.ps1`, dùng `npm.cmd`. Sao chép `.env.example` thành `.env.local` nếu cần cấu hình URL API. Mở địa chỉ Vite hiển thị trên terminal. `npm run build` tạo bản build.
 
-Đăng nhập bằng tài khoản demo được tạo, kiểm tra danh mục admin và trang mua hàng; bấm đăng xuất rồi kiểm tra lại quyền. Đây là hướng dẫn dự kiến, chưa phải kết quả kiểm thử. Xem [đối chiếu và kiểm thử từng yêu cầu](docs/kiem-thu-no6.md).
+Đăng nhập bằng tài khoản demo, kiểm tra danh mục admin và trang mua hàng; bấm đăng xuất rồi kiểm tra lại quyền. Kết quả kiểm thử nền tảng được ghi trong [phân công và kiểm thử](docs/phan-cong.md).
+
+## Thành phần dùng chung
+
+- `auth.php?action=session|csrf|login|logout`: session và mã CSRF. Các controller dùng `require_role('admin')` hoặc `require_role('user')` từ `app/common/auth.php`.
+- `app/common/mail.php`: `send_mail($to, $subject, $body)` trả `true` chỉ khi transport PHP chấp nhận thư; không đảm bảo thư đã tới hộp nhận.
+- `upload.php`: POST multipart với `type=product` (admin) hoặc `type=avatar` (user), trường tệp `file`, header CSRF. Trả `filename` và `url`; lưu tại `final-api/web/avatar`. Giới hạn 5 MB, JPEG/PNG/WebP; controller nghiệp vụ phải lưu tên tệp vào DB. Cấu hình web server không thực thi script trong thư mục ảnh (Apache có `.htaccess`; server khác cần quy tắc tương đương). Tệp upload không được commit.
+- `frontend/src/services/api.js`: `api(path, options)` sử dụng cookie, tự lấy CSRF cho request thay đổi, hỗ trợ JSON và `FormData`; lỗi chứa `status` và `fields` khi server trả về.
+- Header cửa hàng và quản trị đặt tại `frontend/src/layouts/`; frontend dùng cùng hostname với backend để cookie hoạt động.
 
 Thư được gửi qua `mail()` của PHP nếu máy chủ đã cấu hình mail transport thật và biến môi trường `SHOP_MAIL_FROM` chứa địa chỉ gửi hợp lệ. Trên Windows/XAMPP cần cấu hình SMTP hoặc sendmail tương ứng trong PHP; không lưu mật khẩu vào repository. Nếu gửi thất bại, mã trả trạng thái thất bại; đặt hàng hoặc đổi trạng thái đã commit vẫn tồn tại. Chưa kiểm thử gửi thư thật.
 
 ## Giới hạn
 
-Màn hình sản phẩm mẫu, tìm/tạo/xóa danh mục và session đã có mã nhưng chưa kiểm thử tích hợp. Các trang T4/T5 là placeholder. Starter announcement cần bảng riêng không thuộc tám bảng No6; chưa tạo bảng này. Endpoint announcement gốc cho phép sửa dữ liệu và chưa có phân quyền, chỉ dùng trong môi trường thử nghiệm cô lập.
+Session và các API danh mục/sản phẩm đã được kiểm tra cơ bản qua HTTP; chưa kiểm thử đầy đủ từ trình duyệt. Nhiều trang T4/T5 còn là placeholder. Starter announcement cần bảng riêng không thuộc tám bảng No6; chưa tạo bảng này. Endpoint announcement gốc cho phép sửa dữ liệu và chưa có phân quyền, chỉ dùng trong môi trường thử nghiệm cô lập.

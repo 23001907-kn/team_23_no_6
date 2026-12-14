@@ -22,7 +22,7 @@ const routes = [
 ]
 if (preview) {
   for (const route of routes) {
-    if ([Categories, Cart, MyOrders, Login].includes(route.component)) {
+    if ([Categories, Cart, MyOrders].includes(route.component)) {
       route.component = Placeholder
       route.meta = { ...route.meta, title: ({ '/shop': 'Mua hàng', '/admin/categories': 'Danh mục', '/cart': 'Giỏ hàng', '/my-orders': 'Đơn hàng của tôi', '/login': 'Đăng nhập' })[route.path] }
     }
@@ -30,6 +30,9 @@ if (preview) {
 }
 const router = createRouter({ history: createWebHistory(), routes })
 router.beforeEach(async to => {
+  if (!preview && to.path === '/login') {
+    try { const user = await api('auth.php?action=session'); if (user) return user.role === 'admin' ? '/admin' : '/user' } catch { /* Show login if the server is unavailable. */ }
+  }
   if (preview || !to.meta.role) return true
   try { const user = await api('auth.php?action=session'); if (!user || user.role !== to.meta.role) return '/login'; return true } catch { return '/login' }
 })

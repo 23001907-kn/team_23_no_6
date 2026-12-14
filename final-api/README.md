@@ -9,11 +9,10 @@ Chuẩn bị PHP 8.6.x với PDO MySQL và mbstring, cùng MySQL. Tạo database
 Từ thư mục `final-api`, chạy:
 
 ```powershell
-php create-demo.php
 php -S 127.0.0.1:8000
 ```
 
-Lệnh đầu tạo hai tài khoản demo và in mật khẩu ngẫu nhiên một lần; chỉ chạy trên database demo mới. Không chạy lại nếu tài khoản đã tồn tại.
+Seed đã tạo sẵn tài khoản demo; xem README gốc. `create-demo.php` chỉ dành cho database chưa có tài khoản demo và không ghi đè dữ liệu.
 
 Các endpoint T2: `app/controller/auth.php?action=login|logout|session`, `app/controller/categories.php` và `app/controller/products.php`. Danh mục yêu cầu session admin; tìm sản phẩm được công khai. Các chức năng còn lại chưa được triển khai đầy đủ và chưa kiểm thử tích hợp.
 

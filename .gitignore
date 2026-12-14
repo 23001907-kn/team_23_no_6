@@ -7,3 +7,5 @@ dist/
 *.cache
 .cache/
 uploads/
+final-api/web/avatar/*
+!final-api/web/avatar/.htaccess

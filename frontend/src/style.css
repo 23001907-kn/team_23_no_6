@@ -52,3 +52,12 @@
 .admin-shell .stock-badge { display: inline-block; background: #fff7ed; color: #92400e; font-weight: 600; white-space: nowrap; }
 @media (max-width: 800px) { .admin-shell .admin-header { padding: 0 16px; } .admin-shell .admin-content { padding: 24px 16px; } }
 @media (max-width: 480px) { .admin-shell .page-heading { align-items: flex-start; flex-direction: column; gap: 8px; } .admin-shell .stat-card { padding: 14px; } .admin-shell .stat-top { align-items: flex-start; gap: 4px; } .admin-shell .stat-card strong { font-size: 1.2rem; } .admin-shell .account-button { padding: 0 4px; } }
+
+/* B? c?c g?n, t?p trung v?o n?i dung */
+.shop-title{margin:8px 0 22px}.shop-title h1{font-size:1.6rem;margin-bottom:7px}.shop-brand{white-space:nowrap}.shop-footer{padding:18px}.quick-link span{margin-bottom:14px}
+.shop-account img{width:34px;height:34px;border-radius:50%;object-fit:cover}.shop-account{display:flex;align-items:center}
+.account-image{width:34px;height:34px;border-radius:50%;object-fit:cover}.shop-account-menu .account-menu{min-width:180px}.shop-account-menu .account-link,.shop-account-menu .account-logout{display:block;width:100%;padding:10px;color:var(--text);text-align:left;font-size:.8rem}.shop-account-menu .account-logout{background:transparent}.shop-account-menu .account-link:hover,.shop-account-menu .account-logout:hover{background:#eff6ff;color:var(--primary)}
+.avatar-default{background:#f1f5f9;color:#64748b}
+@media(max-width:800px){.shop-account-menu .account-menu{position:static;margin-top:6px;box-shadow:none;white-space:normal}.shop-account-menu{width:100%}}
+@media(max-width:480px){.admin-shell .header-title{gap:4px;min-width:0}.admin-shell .header-title strong{font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.admin-shell .icon-button{width:32px}.admin-shell .account-button{gap:4px;font-size:.75rem}.admin-shell .account{flex-shrink:0}}
+@media(max-width:480px){.admin-shell .admin-header:has(.account-menu){height:150px;align-items:flex-start;padding-top:12px}}
