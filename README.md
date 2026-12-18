@@ -46,6 +46,8 @@ Từ `final-api`: `php -S 127.0.0.1:8000`. Nếu PHP/XAMPP không ghi được s
 
 Thư được gửi qua `mail()` của PHP nếu máy chủ đã cấu hình mail transport thật và biến môi trường `SHOP_MAIL_FROM` chứa địa chỉ gửi hợp lệ. Trên Windows/XAMPP cần cấu hình SMTP hoặc sendmail tương ứng trong PHP; không lưu mật khẩu vào repository. Nếu gửi thất bại, mã trả trạng thái thất bại; đặt hàng hoặc đổi trạng thái đã commit vẫn tồn tại. Chưa kiểm thử gửi thư thật.
 
+Đặt `SHOP_FRONTEND_URL` thành URL công khai của frontend để tạo liên kết kích hoạt trong email (mặc định `http://127.0.0.1:5173`). Có thể cấu hình kết nối database bằng các biến `SHOP_DB_HOST`, `SHOP_DB_PORT`, `SHOP_DB_NAME`, `SHOP_DB_USER`, `SHOP_DB_PASSWORD`; khi không đặt, ứng dụng dùng cấu hình mặc định nêu trên. Không commit thông tin xác thực.
+
 ## Giới hạn
 
 Session và các API danh mục/sản phẩm đã được kiểm tra cơ bản qua HTTP; chưa kiểm thử đầy đủ từ trình duyệt. Nhiều trang T4/T5 còn là placeholder. Starter announcement cần bảng riêng không thuộc tám bảng No6; chưa tạo bảng này. Endpoint announcement gốc cho phép sửa dữ liệu và chưa có phân quyền, chỉ dùng trong môi trường thử nghiệm cô lập.
