@@ -3,7 +3,23 @@ async function request(url, options) {
   try { return await fetch(url, options) }
   catch { throw new Error('Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối và thử lại.') }
 }
+// Establish one cookie before simultaneous layout and page requests start.
+// Otherwise each first request can create a different PHP session and the
+// browser may retain a cookie that does not match the CSRF token.
+let sessionReady
+function ensureSession() {
+  if (!sessionReady) {
+    sessionReady = request(`${base}/auth.php?action=csrf`, { credentials: 'include' })
+      .then(async response => {
+        const payload = await response.json()
+        if (!response.ok || !payload.success || !payload.data?.token) throw new Error('Không thể lấy mã bảo vệ phiên.')
+      })
+      .catch(error => { sessionReady = null; throw error })
+  }
+  return sessionReady
+}
 export async function api(path, options = {}) {
+  await ensureSession()
   const method = (options.method || 'GET').toUpperCase()
   let csrf = {}
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
@@ -20,5 +36,6 @@ export async function api(path, options = {}) {
     error.status = response.status; error.fields = result.errors
     throw error
   }
+  if (path === 'auth.php?action=logout') sessionReady = null
   return result.data
 }
