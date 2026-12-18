@@ -1,0 +1,1 @@
+<template><div class="empty-state" role="status">Đang tải dữ liệu…</div></template>

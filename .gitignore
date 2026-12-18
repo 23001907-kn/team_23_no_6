@@ -6,4 +6,7 @@ dist/
 *.log
 *.cache
 .cache/
+.runtime/
 uploads/
+final-api/web/avatar/*
+!final-api/web/avatar/.htaccess

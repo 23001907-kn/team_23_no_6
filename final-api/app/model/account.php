@@ -9,8 +9,12 @@ class AccountModel {
     }
     public function activate(string $token): void {
         if (!preg_match('/^[a-f0-9]{64}$/D',$token)) throw new ApiException(422,'Liên kết kích hoạt không hợp lệ.');
-        $q=$this->db->prepare("UPDATE users SET status=1,activation_token='',token_expired=NULL WHERE activation_token=? AND status=0 AND token_expired>NOW()"); $q->execute([$token]);
-        if ($q->rowCount()!==1) throw new ApiException(422,'Liên kết không hợp lệ, đã dùng hoặc đã hết hạn.');
+        $q=$this->db->prepare("UPDATE users SET status=1,activation_token='',token_expired=NULL WHERE activation_token=? AND status=0 AND token_expired>=NOW()"); $q->execute([$token]);
+        if ($q->rowCount()!==1) {
+            $q=$this->db->prepare('SELECT token_expired FROM users WHERE activation_token=? AND status=0'); $q->execute([$token]);
+            if ($q->fetchColumn()) throw new ApiException(422,'Liên kết kích hoạt đã hết hạn. Vui lòng đăng ký lại.');
+            throw new ApiException(422,'Liên kết kích hoạt không hợp lệ hoặc đã được sử dụng.');
+        }
     }
     public function changePassword(int $id, string $current, string $new): void {
         if (strlen($new)<8 || strlen($new)>32 || !preg_match('/[a-zA-Z]/',$new) || !preg_match('/[0-9]/',$new)) throw new ApiException(422,'Mật khẩu cần 8–32 ký tự, gồm chữ và số.');
