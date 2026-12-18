@@ -11,11 +11,11 @@ function db(): PDO
 
     // Update these settings for your local MySQL database.
     $config = [
-        'host' => '127.0.0.1',
-        'port' => 3306,
-        'name' => 'final_course',
-        'username' => 'root',
-        'password' => '',
+        'host' => getenv('SHOP_DB_HOST') ?: '127.0.0.1',
+        'port' => getenv('SHOP_DB_PORT') ?: 3306,
+        'name' => getenv('SHOP_DB_NAME') ?: 'final_course',
+        'username' => getenv('SHOP_DB_USER') ?: 'root',
+        'password' => getenv('SHOP_DB_PASSWORD') ?: '',
     ];
     $dsn = sprintf(
         'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
