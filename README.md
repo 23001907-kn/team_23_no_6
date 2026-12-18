@@ -22,11 +22,11 @@ Starter `final-api/app/common/db.php` hiện cấu hình host `127.0.0.1`, port 
 Tạo một database MySQL mới, rỗng có tên `final_course`, sau đó tại thư mục gốc chạy (điều chỉnh đường dẫn tới `mysql.exe`):
 
 ```powershell
-mysql -u root -p final_course < sql/schema.sql
-mysql -u root -p final_course < sql/seed.sql
+mysql -u root -p --default-character-set=utf8mb4 final_course < sql/schema.sql
+mysql -u root -p --default-character-set=utf8mb4 final_course < sql/seed.sql
 ```
 
-Trong PowerShell, nếu toán tử `<` không được hỗ trợ, dùng `cmd /c "mysql -u root -p final_course < sql\schema.sql"` và tương tự với `seed.sql`. Hai file không xóa dữ liệu nhưng chỉ dành cho database mới; không import lại vào database có dữ liệu. Đã kiểm tra import trên MariaDB 10.4.32 vào database thử nghiệm mới.
+Trong PowerShell, nếu toán tử `<` không được hỗ trợ, dùng `cmd /c "mysql -u root -p --default-character-set=utf8mb4 final_course < sql\schema.sql"` và tương tự với `seed.sql`. Luôn giữ `--default-character-set=utf8mb4`: thiếu tùy chọn này, client trên Windows đọc tệp bằng bảng mã console (cp850) và lưu sai chữ tiếng Việt. Hai file không xóa dữ liệu nhưng chỉ dành cho database mới; không import lại vào database có dữ liệu. Đã kiểm tra import trên MariaDB 10.4.32 vào database thử nghiệm mới.
 
 Seed tạo sẵn tài khoản dùng **chỉ cho môi trường thử nghiệm** với mật khẩu `MiniShopDemo2026`: admin `demo_admin`, user `demo@example.test` và `demo2@example.test`. `inactive@example.test` chưa kích hoạt; `locked@example.test` bị khóa. Mật khẩu lưu trong DB dưới dạng hash PHP. Không dùng các tài khoản này trên môi trường thật. Không chạy `create-demo.php` sau seed vì tài khoản demo đã tồn tại.
 
