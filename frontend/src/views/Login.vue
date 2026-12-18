@@ -59,7 +59,7 @@ async function submit() {
         <p v-if="error" class="login-error" role="alert">{{ error }}</p>
         <button class="login-submit" type="submit" :disabled="loading">{{ loading ? 'Đang đăng nhập…' : 'Đăng nhập' }}</button>
       </form>
-      <p class="login-help">Dùng email của bạn hoặc mã đăng nhập quản trị viên.</p>
+      <p class="login-help"><RouterLink to="/forgot-password">Quên mật khẩu?</RouterLink> · <RouterLink to="/register">Đăng ký tài khoản</RouterLink></p>
     </section>
     <RouterLink class="back-link" to="/shop">← Quay lại cửa hàng</RouterLink>
   </div>

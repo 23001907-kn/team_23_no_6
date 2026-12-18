@@ -7,12 +7,18 @@ import Home from '../views/Home.vue'
 import Placeholder from '../views/Placeholder.vue'
 import Cart from '../views/Cart.vue'
 import MyOrders from '../views/MyOrders.vue'
+import ForgotPassword from '../views/ForgotPassword.vue'
+import ActivateAccount from '../views/ActivateAccount.vue'
+import Register from '../views/Register.vue'
+import Users from '../views/Users.vue'
 const preview = import.meta.env.MODE === 'layout'
 const routes = [
   { path: '/', redirect: '/shop' }, { path: '/login', component: Login }, { path: '/shop', component: Shop },
+  { path: '/forgot-password', component: ForgotPassword }, { path: '/activate', component: ActivateAccount },
+  { path: '/register', component: Register }, { path: '/admin/users', component: Users, meta: { role: 'admin' } },
   { path: '/admin', component: Home, meta: { role: 'admin', title: 'Trang chủ quản trị' } },
   { path: '/admin/categories', component: Categories, meta: { role: 'admin' } },
-  ...['products','orders','reports','users'].map(p => ({ path: `/admin/${p}`, component: Placeholder, meta: { role: 'admin', title: ({ products: 'Sản phẩm', orders: 'Đơn hàng', reports: 'Báo cáo bán hàng', users: 'Quản lý người dùng' })[p] } })),
+  ...['products','orders','reports'].map(p => ({ path: `/admin/${p}`, component: Placeholder, meta: { role: 'admin', title: ({ products: 'Sản phẩm', orders: 'Đơn hàng', reports: 'Báo cáo bán hàng' })[p] } })),
   { path: '/user', component: Home, meta: { role: 'user', title: 'Trang chủ người dùng' } },
   { path: '/cart', component: Cart, meta: { role: 'user' } },
   { path: '/checkout', redirect: '/cart' },
@@ -30,6 +36,9 @@ if (preview) {
 }
 const router = createRouter({ history: createWebHistory(), routes })
 router.beforeEach(async to => {
+  if (!preview && to.path === '/register') {
+    try { const user = await api('auth.php?action=session'); if (user?.role === 'user') return '/profile' } catch { /* Keep the registration form available. */ }
+  }
   if (!preview && to.path === '/login') {
     try { const user = await api('auth.php?action=session'); if (user) return user.role === 'admin' ? '/admin' : '/user' } catch { /* Show login if the server is unavailable. */ }
   }
