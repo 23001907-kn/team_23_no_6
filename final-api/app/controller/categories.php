@@ -20,12 +20,16 @@ if ($method === 'GET') {
 }
 if ($method === 'DELETE') {
     $id = positive_integer($_GET['id'] ?? null, 'id');
-    try { $q = db()->prepare('DELETE FROM categories WHERE id = ?'); $q->execute([$id]); } catch (PDOException $e) { if ($e->getCode() === '23000') throw new ApiException(409, 'Danh mục đang có sản phẩm, không thể xóa.'); throw $e; }
+    try { $q = db()->prepare('DELETE FROM categories WHERE id = ?'); $q->execute([$id]); } catch (PDOException $e) { if ($e->getCode() === '23000') throw new ApiException(409, 'Danh mục đang có sản phẩm, không thể xóa. Hãy chuyển sản phẩm sang danh mục khác hoặc ẩn danh mục.'); throw $e; }
     if (!$q->rowCount()) throw new ApiException(404, 'Không tìm thấy danh mục.'); json_response(true, 'Đã xóa danh mục.');
 }
 $data = read_json_body(); $name = $data['name'] ?? ''; $sort = $data['sort_order'] ?? null; $visible = $data['visible_flag'] ?? null; $errors = [];
-if (!is_string($name) || trim($name) === '' || mb_strlen(trim($name)) > 50) $errors['name'] = 'Tên bắt buộc, tối đa 50 ký tự.';
-if (filter_var($sort, FILTER_VALIDATE_INT) === false || (int)$sort < 0 || (int)$sort > 999) $errors['sort_order'] = 'Thứ tự phải là số nguyên từ 0 đến 999.';
+// Messages follow spec No3/No4 §1.1 word for word.
+if (!is_string($name) || trim($name) === '') $errors['name'] = 'Hãy nhập tên danh mục.';
+elseif (mb_strlen(trim($name)) > 50) $errors['name'] = 'Không nhập quá 50 ký tự.';
+if ($sort === null || (is_string($sort) && trim($sort) === '')) $errors['sort_order'] = 'Hãy nhập thứ tự hiển thị.';
+elseif ((!is_int($sort) && !is_string($sort)) || filter_var(is_string($sort) ? trim($sort) : $sort, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 999]]) === false) $errors['sort_order'] = 'Thứ tự phải là số nguyên từ 0 đến 999.';
+else $sort = (int) (is_string($sort) ? trim($sort) : $sort);
 if (!in_array($visible, [0, 1], true)) $errors['visible_flag'] = 'Trạng thái không hợp lệ.';
 if ($errors) throw new ApiException(422, 'Kiểm tra thông tin.', $errors);
 $id = $method === 'PUT' ? positive_integer($_GET['id'] ?? null, 'id') : null;
