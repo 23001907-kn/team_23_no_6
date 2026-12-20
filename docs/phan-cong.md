@@ -2,18 +2,10 @@
 
 ## Thành viên
 
-| Vai trò | Thành viên | Phạm vi theo `assigne_list.md` |
+| Vai trò | Thành viên | Màn hình phụ trách |
 |---|---|---|
-| **A — tài khoản, phân quyền và báo cáo** | Vũ Khánh Nam | T2 đăng nhập, đăng xuất, kiểm tra quyền và khung trang chủ. Tài khoản bổ sung (quên mật khẩu, quản lý user, đăng ký, kích hoạt email) thuộc T4; hồ sơ và báo cáo thuộc T5. |
-| **B — danh mục và sản phẩm** | Chia giữa Ngô Việt Hoàng và Vũ Khánh Nam | Hoàng: No2–No4 danh mục và No8 tìm kiếm đơn hàng. Nam: No5–No7 sản phẩm. |
-| **C — mua hàng và xử lý đơn** | Ngô Việt Hoàng | T2 xem và tìm sản phẩm mẫu; bộ lọc đầy đủ, giỏ hàng, đặt hàng và xử lý đơn thuộc T4; đơn hàng của tôi thuộc T5. |
-
-**Thay đổi nhân sự:** thành viên phụ trách B đã rời nhóm. Từ ngày 21/12/2026, phần B được chia cho hai thành viên còn lại:
-
-- **Ngô Việt Hoàng:** No2, No3, No4 (danh mục) và No8 (tìm kiếm đơn hàng, nối với No9 của phần C) — 5 điểm.
-- **Vũ Khánh Nam:** No5, No6, No7 (sản phẩm admin, dùng `upload.php` do Nam viết) — 6 điểm.
-
-Phần Bắt buộc sau khi chia: Vũ Khánh Nam 17 điểm (A 11 + B 6), Ngô Việt Hoàng 17 điểm (C 12 + B 5).
+| **A — tài khoản, phân quyền, sản phẩm và báo cáo** | Vũ Khánh Nam | No1 Login + Home, No5–No7 Sản phẩm (tìm kiếm / đăng ký / sửa), No10 Báo cáo, No11 Quản lý user, No12 Đăng ký, No13 Kích hoạt email, No14 Hồ sơ |
+| **C — danh mục, mua hàng và xử lý đơn** | Ngô Việt Hoàng | No2–No4 Danh mục (tìm kiếm / đăng ký / sửa), No8 Đơn hàng > tìm kiếm, No9 Đơn hàng > Chi tiết, No15 Mua hàng, No16 Giỏ hàng, No17 Đặt hàng, No18 Đơn hàng của tôi |
 
 ## Màn hình theo người
 
@@ -48,7 +40,7 @@ Người phụ trách trong bảng là **đề xuất**, chưa phải phân côn
 
 ## Review chéo
 
-Theo `assigne_list.md`: A review C, B review A, C review B. Vì B đã rời nhóm, hai thành viên review chéo cho nhau: Vũ Khánh Nam review phần của Ngô Việt Hoàng, Ngô Việt Hoàng review phần của Vũ Khánh Nam (gồm cả No5–No7).
+Vũ Khánh Nam review phần của Ngô Việt Hoàng; Ngô Việt Hoàng review phần của Vũ Khánh Nam. Mỗi pull request vào `main` cần 1 approve.
 
 ## Kiểm thử nền tảng ngày 14/12/2026
 

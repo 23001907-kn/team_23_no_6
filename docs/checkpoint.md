@@ -15,8 +15,7 @@ Cập nhật ngày 21/12/2026. Phân công: [docs/phan-cong.md](phan-cong.md).
 | Thành viên | Chức năng T2 | Trạng thái |
 |---|---|---|
 | Vũ Khánh Nam (A) | No1 đăng nhập/đăng xuất, quyền phía server, khung trang chủ admin và user | Xong, đã merge vào `main` (PR #3) |
-| Ngô Việt Hoàng (B) | No2 Danh mục > tìm kiếm, No3 Danh mục > Đăng ký (kèm No4 Sửa) | Xong, chờ merge (PR #4) |
-| Ngô Việt Hoàng (C) | No15 Mua hàng > xem và tìm sản phẩm mẫu | Xong, chờ merge (PR #4) |
+| Ngô Việt Hoàng (C) | No2 Danh mục > tìm kiếm, No3 Danh mục > Đăng ký (kèm No4 Sửa); No15 Mua hàng > xem và tìm sản phẩm mẫu | Xong, chờ merge (PR #4) |
 
 ## Kiểm thử
 
@@ -31,7 +30,6 @@ Cập nhật ngày 21/12/2026. Phân công: [docs/phan-cong.md](phan-cong.md).
 
 - [ ] Merge PR #4 vào `main`.
 - [ ] Tập demo: đăng nhập admin → danh mục (tìm, đăng ký, sửa, xóa) → đăng xuất → trang mua hàng (tìm, lọc, sắp xếp) → đăng nhập user → thử vào trang admin bị chặn.
-- [ ] Báo giảng viên việc thành viên B rời nhóm và cách chia phần B (Hoàng: No2–No4, No8; Nam: No5–No7).
 
 ## Ghi chú
 
