@@ -1,0 +1,7 @@
+[sendmail]
+smtp_server=smtp.gmail.com
+smtp_port=587
+smtp_ssl=tls
+auth_username=YOUR_GMAIL_ADDRESS
+auth_password=YOUR_APP_PASSWORD
+force_sender=YOUR_GMAIL_ADDRESS

@@ -38,7 +38,7 @@ function api_init(array $allowedOrigins = [
             json_response(false, $exception->getMessage(), null, $exception->status, $exception->errors);
         }
         error_log((string) $exception);
-        json_response(false, 'Server error. Please check the database settings and PHP logs.', null, 500);
+        json_response(false, 'Không thể xử lý yêu cầu. Vui lòng thử lại sau.', null, 500);
     });
 
     handle_cors($allowedOrigins);
