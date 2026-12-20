@@ -31,7 +31,7 @@ Cập nhật ngày 21/12/2026. Phân công: [docs/phan-cong.md](phan-cong.md).
 
 - [ ] Merge PR #4 vào `main`.
 - [ ] Tập demo: đăng nhập admin → danh mục (tìm, đăng ký, sửa, xóa) → đăng xuất → trang mua hàng (tìm, lọc, sắp xếp) → đăng nhập user → thử vào trang admin bị chặn.
-- [ ] Báo giảng viên việc thành viên B rời nhóm và Ngô Việt Hoàng đảm nhận phần B.
+- [ ] Báo giảng viên việc thành viên B rời nhóm và cách chia phần B (Hoàng: No2–No4, No8; Nam: No5–No7).
 
 ## Ghi chú
 

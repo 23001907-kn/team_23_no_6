@@ -5,10 +5,15 @@
 | Vai trò | Thành viên | Phạm vi theo `assigne_list.md` |
 |---|---|---|
 | **A — tài khoản, phân quyền và báo cáo** | Vũ Khánh Nam | T2 đăng nhập, đăng xuất, kiểm tra quyền và khung trang chủ. Tài khoản bổ sung (quên mật khẩu, quản lý user, đăng ký, kích hoạt email) thuộc T4; hồ sơ và báo cáo thuộc T5. |
-| **B — danh mục và sản phẩm** | Ngô Việt Hoàng (đảm nhận thay) | T2 tìm kiếm và đăng ký danh mục; sửa danh mục, sản phẩm và tìm kiếm đơn hàng thuộc T4. |
+| **B — danh mục và sản phẩm** | Chia giữa Ngô Việt Hoàng và Vũ Khánh Nam | Hoàng: No2–No4 danh mục và No8 tìm kiếm đơn hàng. Nam: No5–No7 sản phẩm. |
 | **C — mua hàng và xử lý đơn** | Ngô Việt Hoàng | T2 xem và tìm sản phẩm mẫu; bộ lọc đầy đủ, giỏ hàng, đặt hàng và xử lý đơn thuộc T4; đơn hàng của tôi thuộc T5. |
 
-**Thay đổi nhân sự:** thành viên phụ trách B đã rời nhóm. Từ ngày 21/12/2026, Ngô Việt Hoàng đảm nhận phần B cùng với phần C. Phần Bắt buộc của Hoàng vì vậy là 23 điểm khối lượng (B 11 + C 12), so với 11 điểm của A; nhóm sẽ báo giảng viên để thống nhất cách tính.
+**Thay đổi nhân sự:** thành viên phụ trách B đã rời nhóm. Từ ngày 21/12/2026, phần B được chia cho hai thành viên còn lại:
+
+- **Ngô Việt Hoàng:** No2, No3, No4 (danh mục) và No8 (tìm kiếm đơn hàng, nối với No9 của phần C) — 5 điểm.
+- **Vũ Khánh Nam:** No5, No6, No7 (sản phẩm admin, dùng `upload.php` do Nam viết) — 6 điểm.
+
+Phần Bắt buộc sau khi chia: Vũ Khánh Nam 17 điểm (A 11 + B 6), Ngô Việt Hoàng 17 điểm (C 12 + B 5).
 
 ## Màn hình theo người
 
@@ -21,7 +26,7 @@
 | No2 Danh mục > tìm kiếm | Ngô Việt Hoàng | T2 | Xong (PR #4) |
 | No3 Danh mục > Đăng ký | Ngô Việt Hoàng | T2 | Xong (PR #4) |
 | No4 Danh mục > Sửa | Ngô Việt Hoàng | T4 | Xong (PR #4) |
-| No5–No7 Sản phẩm > tìm kiếm / đăng ký / sửa | Ngô Việt Hoàng | T4 | Chưa làm |
+| No5–No7 Sản phẩm > tìm kiếm / đăng ký / sửa | Vũ Khánh Nam | T4 | Chưa làm |
 | No8 Đơn hàng > tìm kiếm | Ngô Việt Hoàng | T4 | Chưa làm |
 | No15 Mua hàng > tìm kiếm | Ngô Việt Hoàng | T2 / T4 | T2 xong (PR #4); còn ô số lượng mua và chuyển sang đăng nhập (T4) |
 | No16 Giỏ hàng, No17 Đặt hàng | Ngô Việt Hoàng | T4 | Có chức năng chính; cần hoàn thiện theo đặc tả và email |
@@ -35,7 +40,7 @@
 | SQL và dữ liệu mẫu | `sql/schema.sql`, `sql/seed.sql` | Vũ Khánh Nam | Cả nhóm | Import một lần vào DB thử nghiệm rỗng, dùng `--default-character-set=utf8mb4`; thay đổi schema cần cả nhóm thống nhất. |
 | Authentication và quyền | `final-api/app/common/auth.php`, `final-api/app/controller/auth.php` | Vũ Khánh Nam | Cả nhóm | Session và role phía server; controller nghiệp vụ phải tự yêu cầu đúng quyền. |
 | Email | `final-api/app/common/mail.php` | Vũ Khánh Nam | Cả nhóm | Cần mail transport thật và `SHOP_MAIL_FROM`; chưa kiểm thử gửi thật. |
-| Upload ảnh | `final-api/app/controller/upload.php`, `final-api/web/avatar/.htaccess` | Ngô Việt Hoàng (thay B) | Cả nhóm | Ảnh sản phẩm yêu cầu admin, avatar yêu cầu user; endpoint trả tên tệp, chưa tự gắn ảnh vào bản ghi. Đặc tả No6/No7 yêu cầu jpg/jpeg/png/gif tối đa 2MB, cần thống nhất với giới hạn hiện tại (jpeg/png/webp, 5MB). |
+| Upload ảnh | `final-api/app/controller/upload.php`, `final-api/web/avatar/.htaccess` | Vũ Khánh Nam | Cả nhóm | Ảnh sản phẩm yêu cầu admin, avatar yêu cầu user; endpoint trả tên tệp, chưa tự gắn ảnh vào bản ghi. Đặc tả No6/No7 yêu cầu jpg/jpeg/png/gif tối đa 2MB, cần thống nhất với giới hạn hiện tại (jpeg/png/webp, 5MB). |
 | Header Vue | `frontend/src/layouts/ShopLayout.vue`, `frontend/src/layouts/AdminLayout.vue` | Vũ Khánh Nam | Cả nhóm | Hai layout dùng chung theo khu vực; cần kiểm tra responsive trên trình duyệt. |
 | API client | `frontend/src/services/api.js` | Ngô Việt Hoàng | Cả nhóm | Gửi cookie và CSRF; giữ hợp đồng API hiện có. |
 
@@ -43,7 +48,7 @@ Người phụ trách trong bảng là **đề xuất**, chưa phải phân côn
 
 ## Review chéo
 
-Theo `assigne_list.md`: A review C, B review A, C review B. Vì B đã rời nhóm, Vũ Khánh Nam review phần của Ngô Việt Hoàng (B và C), và Ngô Việt Hoàng review phần của Vũ Khánh Nam (A).
+Theo `assigne_list.md`: A review C, B review A, C review B. Vì B đã rời nhóm, hai thành viên review chéo cho nhau: Vũ Khánh Nam review phần của Ngô Việt Hoàng, Ngô Việt Hoàng review phần của Vũ Khánh Nam (gồm cả No5–No7).
 
 ## Kiểm thử nền tảng ngày 14/12/2026
 
