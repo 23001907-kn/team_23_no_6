@@ -28,16 +28,21 @@ function loadSample() {
   items.value = data.slice((page.value - 1) * perPage.value, page.value * perPage.value)
 }
 
+// Each load gets a number; only the newest one may update the page. Without this,
+// a slow earlier response could arrive last and overwrite newer results (TC07).
+let latest = 0
 async function load() {
+  const request = ++latest
   loading.value = true; error.value = ''
   try {
     if (preview) loadSample()
     else {
       const d = await api(`products.php?${new URLSearchParams({ ...applied.value, page: page.value, per_page: perPage.value })}`)
+      if (request !== latest) return
       items.value = d.items; total.value = d.total
     }
-  } catch (e) { error.value = e.message; fields.value = e.fields || {} }
-  finally { loading.value = false }
+  } catch (e) { if (request === latest) { error.value = e.message; fields.value = e.fields || {} } }
+  finally { if (request === latest) loading.value = false }
 }
 
 // Same rules as the server (spec No15 §1.1); the server stays the authority.

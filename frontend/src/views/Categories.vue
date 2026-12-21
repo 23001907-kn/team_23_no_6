@@ -11,15 +11,20 @@ const route = useRoute()
 const q = ref(''), applied = ref(''), items = ref([]), total = ref(0), page = ref(1), perPage = ref(10)
 const error = ref(''), notice = ref(String(route.query.notice || '')), loading = ref(false), busy = ref(false)
 
+// Each load gets a number; only the newest one may update the list, so a slow
+// earlier response can never overwrite the results of a later search or page.
+let latest = 0
 async function load() {
+  const request = ++latest
   loading.value = true; error.value = ''
   try {
     const d = await api(`categories.php?${new URLSearchParams({ q: applied.value, page: page.value, per_page: perPage.value })}`)
-    items.value = d.items; total.value = d.total
+    if (request !== latest) return
     // Deleting the last row of the last page: step back so the list is not empty.
-    if (!items.value.length && page.value > 1) { page.value--; return load() }
-  } catch (e) { error.value = e.message }
-  finally { loading.value = false }
+    if (!d.items.length && page.value > 1) { page.value--; return load() }
+    items.value = d.items; total.value = d.total
+  } catch (e) { if (request === latest) error.value = e.message }
+  finally { if (request === latest) loading.value = false }
 }
 function search() { applied.value = q.value.trim(); page.value = 1; notice.value = ''; load() }
 function go(p) { page.value = p; load() }
