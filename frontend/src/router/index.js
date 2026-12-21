@@ -3,6 +3,7 @@ import { api } from '../services/api.js'
 import Login from '../views/Login.vue'
 import Shop from '../views/Shop.vue'
 import Categories from '../views/Categories.vue'
+import CategoryForm from '../views/CategoryForm.vue'
 import Home from '../views/Home.vue'
 import Placeholder from '../views/Placeholder.vue'
 import Cart from '../views/Cart.vue'
@@ -17,7 +18,9 @@ const routes = [
   { path: '/forgot-password', component: ForgotPassword }, { path: '/activate', component: ActivateAccount },
   { path: '/register', component: Register }, { path: '/admin/users', component: Users, meta: { role: 'admin' } },
   { path: '/admin', component: Home, meta: { role: 'admin', title: 'Trang chủ quản trị' } },
-  { path: '/admin/categories', component: Categories, meta: { role: 'admin' } },
+  { path: '/admin/categories', component: Categories, meta: { role: 'admin', title: 'Danh mục' } },
+  { path: '/admin/categories/new', component: CategoryForm, meta: { role: 'admin', title: 'Đăng ký danh mục' } },
+  { path: '/admin/categories/:id(\\d+)/edit', component: CategoryForm, meta: { role: 'admin', title: 'Sửa danh mục' } },
   ...['products','orders','reports'].map(p => ({ path: `/admin/${p}`, component: Placeholder, meta: { role: 'admin', title: ({ products: 'Sản phẩm', orders: 'Đơn hàng', reports: 'Báo cáo bán hàng' })[p] } })),
   { path: '/user', component: Home, meta: { role: 'user', title: 'Trang chủ người dùng' } },
   { path: '/cart', component: Cart, meta: { role: 'user' } },
@@ -28,7 +31,7 @@ const routes = [
 ]
 if (preview) {
   for (const route of routes) {
-    if ([Categories, Cart, MyOrders].includes(route.component)) {
+    if ([Categories, CategoryForm, Cart, MyOrders].includes(route.component)) {
       route.component = Placeholder
       route.meta = { ...route.meta, title: ({ '/shop': 'Mua hàng', '/admin/categories': 'Danh mục', '/cart': 'Giỏ hàng', '/my-orders': 'Đơn hàng của tôi', '/login': 'Đăng nhập' })[route.path] }
     }

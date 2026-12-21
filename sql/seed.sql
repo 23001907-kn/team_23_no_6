@@ -33,3 +33,20 @@ INSERT INTO order_histories (order_id,from_status,to_status,actor_type,actor_id,
 SELECT o.id,2,3,2,a.id,'Hoàn tất',o.created FROM orders o JOIN admins a ON a.login_id='demo_admin' WHERE o.status=3;
 INSERT INTO order_histories (order_id,from_status,to_status,actor_type,actor_id,note,created)
 SELECT id,1,9,1,user_id,'Đơn mẫu đã hủy',created FROM orders WHERE status=9;
+-- More sample products for No15 demos: >10 rows for paging, sold-out items, and one product in the hidden category that must never be listed.
+INSERT INTO products (name,category_id,description,quantity,price) SELECT v.name,c.id,v.description,v.quantity,v.price FROM (
+SELECT 'Vở kẻ ngang 200 trang' AS name,'Văn phòng phẩm' AS cat,'Vở học sinh, giấy 70gsm' AS description,45 AS quantity,18000 AS price
+UNION ALL SELECT 'Bút chì 2B','Văn phòng phẩm','Bút chì gỗ dùng để vẽ và thi trắc nghiệm',200,4000
+UNION ALL SELECT 'Thước kẻ 30cm','Văn phòng phẩm','Thước nhựa trong suốt',80,7000
+UNION ALL SELECT 'Hộp kẹp giấy 100 cái','Văn phòng phẩm','Kẹp giấy kim loại cỡ 28mm',60,12000
+UNION ALL SELECT 'Giấy A4 500 tờ','Văn phòng phẩm','Giấy in văn phòng 70gsm',25,75000
+UNION ALL SELECT 'Bút dạ quang','Văn phòng phẩm','Bút đánh dấu màu vàng',90,9000
+UNION ALL SELECT 'Sổ tay bìa da','Văn phòng phẩm','Sổ tay A5 200 trang',0,65000
+UNION ALL SELECT 'Balo laptop 15.6 inch','Thiết bị máy tính','Balo chống sốc cho laptop',0,450000
+UNION ALL SELECT 'Bàn phím cơ','Thiết bị máy tính','Bàn phím cơ 87 phím, có đèn nền',12,890000
+UNION ALL SELECT 'USB 32GB','Thiết bị máy tính','USB 3.0 dung lượng 32GB',40,120000
+UNION ALL SELECT 'Tai nghe có dây','Thiết bị máy tính','Tai nghe chụp tai có micro',22,150000
+UNION ALL SELECT 'Lót chuột','Thiết bị máy tính','Lót chuột vải cỡ lớn',70,35000
+UNION ALL SELECT 'Webcam HD','Thiết bị máy tính','Webcam 1080p cho học trực tuyến',8,590000
+UNION ALL SELECT 'Sản phẩm thử nghiệm','Danh mục ẩn','Thuộc danh mục ẩn, không được hiện ở trang mua hàng',10,99000
+) v JOIN categories c ON c.name = v.cat;
