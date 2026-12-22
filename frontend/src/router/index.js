@@ -12,6 +12,12 @@ import ForgotPassword from '../views/ForgotPassword.vue'
 import ActivateAccount from '../views/ActivateAccount.vue'
 import Register from '../views/Register.vue'
 import Users from '../views/Users.vue'
+import Profile from '../views/Profile.vue'
+import Reports from '../views/Reports.vue'
+import Products from '../views/Products.vue'
+import ProductForm from '../views/ProductForm.vue'
+import AdminOrders from '../views/AdminOrders.vue'
+import AdminOrderDetail from '../views/AdminOrderDetail.vue'
 const preview = import.meta.env.MODE === 'layout'
 const routes = [
   { path: '/', redirect: '/shop' }, { path: '/login', component: Login }, { path: '/shop', component: Shop },
@@ -21,12 +27,17 @@ const routes = [
   { path: '/admin/categories', component: Categories, meta: { role: 'admin', title: 'Danh mục' } },
   { path: '/admin/categories/new', component: CategoryForm, meta: { role: 'admin', title: 'Đăng ký danh mục' } },
   { path: '/admin/categories/:id(\\d+)/edit', component: CategoryForm, meta: { role: 'admin', title: 'Sửa danh mục' } },
-  ...['products','orders','reports'].map(p => ({ path: `/admin/${p}`, component: Placeholder, meta: { role: 'admin', title: ({ products: 'Sản phẩm', orders: 'Đơn hàng', reports: 'Báo cáo bán hàng' })[p] } })),
+  { path: '/admin/products', component: Products, meta: { role: 'admin', title: 'Sản phẩm' } },
+  { path: '/admin/products/new', component: ProductForm, meta: { role: 'admin', title: 'Đăng ký sản phẩm' } },
+  { path: '/admin/products/:id(\\d+)/edit', component: ProductForm, meta: { role: 'admin', title: 'Sửa sản phẩm' } },
+  { path: '/admin/orders', component: AdminOrders, meta: { role: 'admin', title: 'Đơn hàng' } },
+  { path: '/admin/orders/:id(\\d+)', component: AdminOrderDetail, meta: { role: 'admin', title: 'Chi tiết đơn hàng' } },
+  { path: '/admin/reports', component: Reports, meta: { role: 'admin', title: 'Báo cáo bán hàng' } },
   { path: '/user', component: Home, meta: { role: 'user', title: 'Trang chủ người dùng' } },
   { path: '/cart', component: Cart, meta: { role: 'user' } },
   { path: '/checkout', redirect: '/cart' },
   { path: '/my-orders', component: MyOrders, meta: { role: 'user' } },
-  { path: '/profile', component: Placeholder, meta: { role: 'user', title: 'Hồ sơ cá nhân' } },
+  { path: '/profile', component: Profile, meta: { role: 'user', title: 'Hồ sơ cá nhân' } },
   { path: '/:pathMatch(.*)*', component: Placeholder, meta: { title: 'Không tìm thấy trang' } },
 ]
 if (preview) {

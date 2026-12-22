@@ -32,10 +32,12 @@ export async function api(path, options = {}) {
   let result
   try { result = await response.json() } catch { throw new Error('API không trả về JSON hợp lệ.') }
   if (!response.ok || !result.success) {
+    if (path === 'cart.php' && method === 'POST' && response.status === 401) window.dispatchEvent(new Event('cart-login-required'))
     const error = new Error(result.message || 'Không thể kết nối API.')
     error.status = response.status; error.fields = result.errors
     throw error
   }
   if (path === 'auth.php?action=logout') sessionReady = null
+  if ((path.startsWith('cart.php') && method !== 'GET') || path === 'order.php?action=checkout') window.dispatchEvent(new Event('cart-updated'))
   return result.data
 }

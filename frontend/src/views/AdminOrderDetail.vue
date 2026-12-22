@@ -1,0 +1,8 @@
+<script setup>
+import {ref,onMounted} from 'vue'
+import {useRoute} from 'vue-router'
+import {api} from '../services/api.js'
+const route=useRoute(),order=ref(null),error=ref(''),loading=ref(true),labels={1:'Mới đặt',2:'Đang giao',3:'Hoàn tất',9:'Đã hủy'}
+onMounted(async()=>{try{order.value=await api(`order.php?id=${encodeURIComponent(route.params.id)}`)}catch(e){error.value=e.message}finally{loading.value=false}})
+</script>
+<template><section><h1>Chi tiết đơn hàng</h1><p v-if="loading">Đang tải…</p><p v-else-if="error" role="alert" class="error">{{error}}</p><template v-else-if="order"><div class="card"><h2>{{order.order_code}} — {{labels[order.status]}}</h2><p>Ngày đặt: {{order.created}} · Tổng tiền: {{Number(order.total_amount).toLocaleString('vi-VN')}} đ</p><p>Khách hàng: {{order.customer_name}} · {{order.email}}</p><p>Giao tới: {{order.receiver_name}} · {{order.phone}} · {{order.address}}</p><p v-if="order.note">Ghi chú: {{order.note}}</p><p v-if="order.cancel_reason">Lý do hủy: {{order.cancel_reason}}</p></div><div class="card table"><h2>Sản phẩm</h2><table><thead><tr><th>Tên</th><th>Giá tại thời điểm đặt</th><th>Số lượng</th></tr></thead><tbody><tr v-for="(item,i) in order.items" :key="i"><td>{{item.product_name}}</td><td>{{Number(item.price).toLocaleString('vi-VN')}} đ</td><td>{{item.quantity}}</td></tr></tbody></table></div><div class="card"><h2>Lịch sử trạng thái</h2><p v-for="(h,i) in order.history" :key="i">{{h.created}} · {{labels[h.from_status]||'Tạo đơn'}} → {{labels[h.to_status]}} · {{h.note}}</p></div><p>Chức năng xử lý đơn hàng đang được hoàn thiện.</p></template><RouterLink to="/admin/orders">Về danh sách</RouterLink></section></template>

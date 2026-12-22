@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { api } from '../services/api.js'
 
 const login = ref('')
@@ -10,6 +10,7 @@ const fieldErrors = ref({})
 const loading = ref(false)
 const showPassword = ref(false)
 const router = useRouter()
+const route = useRoute()
 const preview = import.meta.env.MODE === 'layout'
 
 async function submit() {
@@ -29,7 +30,9 @@ async function submit() {
       method: 'POST',
       body: JSON.stringify({ login: login.value.trim(), password: password.value }),
     })
-    await router.push(user.role === 'admin' ? '/admin' : '/user')
+    const requested = route.query.redirect
+    const destination = typeof requested === 'string' && requested.startsWith('/shop') && (requested === '/shop' || requested.startsWith('/shop?')) ? requested : '/user'
+    await router.push(user.role === 'admin' ? '/admin' : destination)
   } catch (err) {
     error.value = err.message
     password.value = ''

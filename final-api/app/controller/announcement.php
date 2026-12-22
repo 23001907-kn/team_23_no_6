@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../common/api.php';
-require_once __DIR__ . '/../common/db.php';
+require_once __DIR__ . '/../common/auth.php';
 require_once __DIR__ . '/common.php';
 require_once __DIR__ . '/../model/announcement.php';
 
@@ -62,6 +61,8 @@ class AnnouncementController
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
     api_init();
     $method = require_method(['GET', 'POST', 'PUT', 'DELETE']);
+    require_role('admin');
+    if ($method !== 'GET') require_csrf();
     $id = isset($_GET['id']) ? positive_integer($_GET['id'], 'id') : null;
     if (in_array($method, ['PUT', 'DELETE'], true) && $id === null) {
         throw new ApiException(422, 'Missing announcement ID.', ['id' => 'Please provide an ID.']);
@@ -70,7 +71,10 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
         throw new ApiException(400, 'Creating an announcement does not accept an ID parameter.');
     }
 
-    $controller = new AnnouncementController(new AnnouncementModel(db()));
+    $database = db();
+    $check = $database->query("SELECT 1 FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='announcements'");
+    if (!$check->fetchColumn()) throw new ApiException(404, 'Chức năng thông báo chưa được cấu hình.');
+    $controller = new AnnouncementController(new AnnouncementModel($database));
     switch ($method) {
         case 'GET':
             $id === null ? $controller->index($_GET) : $controller->show($id);
