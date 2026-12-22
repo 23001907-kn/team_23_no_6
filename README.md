@@ -1,6 +1,6 @@
 ﻿# No6 – Mini Shop
 
-Khung checkpoint T2 dùng PHP Session, Vue 3, Vue Router và MySQL. Đặc tả và phân công nằm tại `No6_quan_ly_san_pham.md` và `assigne_list.md`; [checklist](docs/checkpoint.md), [phân công](docs/phan-cong.md).
+Mini Shop dùng PHP Session, Vue 3, Vue Router và MySQL. Đặc tả và phân công nằm tại `No6_quan_ly_san_pham.md` và `assigne_list.md`; [checklist](docs/checkpoint.md), [phân công](docs/phan-cong.md).
 
 ## Cấu trúc
 
@@ -13,9 +13,9 @@ Hướng dẫn riêng: [backend](final-api/README.md) và [frontend](frontend/RE
 
 ## Yêu cầu và cấu hình
 
-Theo yêu cầu: PHP 8.6.x với PDO MySQL và mbstring; Node 26.x, Vue 3.5.47 và MySQL. Môi trường đã kiểm tra có PHP 8.2.12, Node 24.15.0 và MariaDB 10.4.32; chưa xác nhận các phiên bản yêu cầu hoặc ứng dụng chạy đầy đủ.
+Theo yêu cầu: PHP 8.6.x với PDO MySQL, mbstring và fileinfo; Node 26.x, Vue 3.5.47 và MySQL/MariaDB. Đã kiểm tra bằng PHP 8.6.0, Node 26.14.0 và MariaDB 10.4.32 trên môi trường thử nghiệm. `.runtime/` không được đưa vào Git; mỗi thành viên cần tự cài các runtime và bật các extension PHP trên máy mình.
 
-Starter `final-api/app/common/db.php` hiện cấu hình host `127.0.0.1`, port `3306`, database `final_course`, user `root`, mật khẩu rỗng. Cấu hình phù hợp máy của bạn trước khi chạy, không commit mật khẩu. Đặt frontend và backend cùng hostname `127.0.0.1` để cookie session hoạt động đúng; origin mặc định được starter cho phép là cổng 5173.
+`final-api/app/common/db.php` mặc định dùng host `127.0.0.1`, port `3306`, database `final_course`, user `root`, mật khẩu rỗng. Đặt biến môi trường `SHOP_DB_HOST`, `SHOP_DB_PORT`, `SHOP_DB_NAME`, `SHOP_DB_USER`, `SHOP_DB_PASSWORD` trước khi khởi động PHP nếu cấu hình máy khác mặc định; không commit mật khẩu. Đặt frontend và backend cùng hostname `127.0.0.1` để cookie session hoạt động đúng; origin mặc định được starter cho phép là cổng 5173.
 
 ## Import và dữ liệu demo
 
@@ -40,7 +40,7 @@ Từ `final-api`: `php -S 127.0.0.1:8000`. Nếu PHP/XAMPP không ghi được s
 
 - `auth.php?action=session|csrf|login|logout`: session và mã CSRF. Các controller dùng `require_role('admin')` hoặc `require_role('user')` từ `app/common/auth.php`.
 - `app/common/mail.php`: `send_mail($to, $subject, $body)` trả `true` chỉ khi transport PHP chấp nhận thư; không đảm bảo thư đã tới hộp nhận.
-- `upload.php`: POST multipart với `type=product` (admin) hoặc `type=avatar` (user), trường tệp `file`, header CSRF. Trả `filename` và `url`; lưu tại `final-api/web/avatar`. Giới hạn 5 MB, JPEG/PNG/WebP; controller nghiệp vụ phải lưu tên tệp vào DB. Cấu hình web server không thực thi script trong thư mục ảnh (Apache có `.htaccess`; server khác cần quy tắc tương đương). Tệp upload không được commit.
+- `upload.php`: POST multipart với `type=product` (admin) hoặc `type=avatar` (user), trường tệp `file`, header CSRF. Trả `filename` và `url`; lưu tại `final-api/web/avatar`. Giới hạn 2 MB, JPG/JPEG/PNG/GIF, kiểm tra phần mở rộng và MIME; controller nghiệp vụ phải lưu tên tệp vào DB. Cấu hình web server không thực thi script trong thư mục ảnh (Apache có `.htaccess`; server khác cần quy tắc tương đương). Tệp upload không được commit.
 - `frontend/src/services/api.js`: `api(path, options)` sử dụng cookie, tự lấy CSRF cho request thay đổi, hỗ trợ JSON và `FormData`; lỗi chứa `status` và `fields` khi server trả về.
 - Header cửa hàng và quản trị đặt tại `frontend/src/layouts/`; frontend dùng cùng hostname với backend để cookie hoạt động.
 
@@ -50,4 +50,4 @@ Thư được gửi qua `mail()` của PHP nếu máy chủ đã cấu hình mai
 
 ## Giới hạn
 
-Session và các API danh mục/sản phẩm đã được kiểm tra cơ bản qua HTTP; chưa kiểm thử đầy đủ từ trình duyệt. Nhiều trang T4/T5 còn là placeholder. Starter announcement cần bảng riêng không thuộc tám bảng No6; chưa tạo bảng này. Endpoint announcement gốc cho phép sửa dữ liệu và chưa có phân quyền, chỉ dùng trong môi trường thử nghiệm cô lập.
+Danh sách sản phẩm và đơn hàng admin đã có; trang chi tiết đơn hàng hiện chỉ đọc, các thao tác xử lý No9 cần hoàn thiện. Gửi email thật chưa được xác nhận. Starter announcement cần bảng riêng không thuộc tám bảng No6; chưa tạo bảng này. Endpoint mẫu yêu cầu quyền admin và CSRF khi ghi, nhưng chưa hoạt động nếu không có bảng riêng.
