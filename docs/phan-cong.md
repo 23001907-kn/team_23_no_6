@@ -4,8 +4,8 @@
 
 | Vai trò | Thành viên | Màn hình phụ trách |
 |---|---|---|
-| **A — tài khoản, phân quyền, sản phẩm và báo cáo** | Vũ Khánh Nam | No1 Login + Home, No5–No7 Sản phẩm (tìm kiếm / đăng ký / sửa), No10 Báo cáo, No11 Quản lý user, No12 Đăng ký, No13 Kích hoạt email, No14 Hồ sơ |
-| **C — danh mục, mua hàng và xử lý đơn** | Ngô Việt Hoàng | No2–No4 Danh mục (tìm kiếm / đăng ký / sửa), No8 Đơn hàng > tìm kiếm, No9 Đơn hàng > Chi tiết, No15 Mua hàng, No16 Giỏ hàng, No17 Đặt hàng, No18 Đơn hàng của tôi |
+| **A — tài khoản, phân quyền, sản phẩm và báo cáo** | Vũ Khánh Nam | No1 Login + Home, No5–No7 Sản phẩm (tìm kiếm / đăng ký / sửa), No8 Đơn hàng > tìm kiếm, No10 Báo cáo, No11 Quản lý user, No12 Đăng ký, No13 Kích hoạt email, No14 Hồ sơ |
+| **C — danh mục, mua hàng và xử lý đơn** | Ngô Việt Hoàng | No2–No4 Danh mục (tìm kiếm / đăng ký / sửa), No9 Đơn hàng > Chi tiết, No15 Mua hàng, No16 Giỏ hàng, No17 Đặt hàng, No18 Đơn hàng của tôi |
 
 ## Màn hình theo người
 
@@ -14,15 +14,15 @@
 | No1 Login + Home | Vũ Khánh Nam | T2 / T4 | T2 xong; quên mật khẩu đã có (T4) |
 | No11 Quản lý user | Vũ Khánh Nam | T4 | Đã có |
 | No12 Đăng ký + email kích hoạt, No13 Kích hoạt | Vũ Khánh Nam | T4 | Đã có; chờ cấu hình email thật |
-| No14 Hồ sơ, No10 Báo cáo | Vũ Khánh Nam | T5 | Đã có code trong workspace; các kiểm thử API và trình duyệt T5 đã chạy, chưa hoàn tất nghiệm thu toàn diện |
+| No14 Hồ sơ, No10 Báo cáo | Vũ Khánh Nam | T5 | Đã có (PR #5) |
 | No2 Danh mục > tìm kiếm | Ngô Việt Hoàng | T2 | Xong (PR #4) |
 | No3 Danh mục > Đăng ký | Ngô Việt Hoàng | T2 | Xong (PR #4) |
 | No4 Danh mục > Sửa | Ngô Việt Hoàng | T4 | Xong (PR #4) |
-| No5–No7 Sản phẩm > tìm kiếm / đăng ký / sửa | Vũ Khánh Nam | T4 | Đã có code trong workspace; đã chạy kiểm thử API, trình duyệt và một số luồng tích hợp |
-| No8 Đơn hàng > tìm kiếm | Ngô Việt Hoàng | T4 | Đã có code trong workspace; đã đối chiếu SQL và kiểm thử trình duyệt; liên kết chi tiết hiện chỉ đọc |
-| No15 Mua hàng > tìm kiếm | Ngô Việt Hoàng | T2 / T4 | T2 xong (PR #4); còn ô số lượng mua và chuyển sang đăng nhập (T4) |
+| No5–No7 Sản phẩm > tìm kiếm / đăng ký / sửa | Vũ Khánh Nam | T4 | Xong (PR #5) |
+| No8 Đơn hàng > tìm kiếm | Vũ Khánh Nam | T4 | Xong (PR #5) |
+| No15 Mua hàng > tìm kiếm | Ngô Việt Hoàng | T2 / T4 | T2 xong (PR #4); còn ô số lượng mua (T4) |
 | No16 Giỏ hàng, No17 Đặt hàng | Ngô Việt Hoàng | T4 | Có chức năng chính; cần hoàn thiện theo đặc tả và email |
-| No9 Đơn hàng > Chi tiết (admin) | Ngô Việt Hoàng | T4 | Có API; chưa có giao diện |
+| No9 Đơn hàng > Chi tiết (admin) | Ngô Việt Hoàng | T4 | Có API và trang xem; còn các nút xử lý đơn |
 | No18 Đơn hàng của tôi | Ngô Việt Hoàng | T5 | Có chức năng chính; cần hoàn thiện theo đặc tả |
 
 ## File dùng chung — đề xuất, CHỜ NHÓM XÁC NHẬN
