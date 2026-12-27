@@ -17,9 +17,12 @@ class AccountModel {
         }
     }
     public function changePassword(int $id, string $current, string $new): void {
-        if (strlen($new)<8 || strlen($new)>32 || !preg_match('/[a-zA-Z]/',$new) || !preg_match('/[0-9]/',$new)) throw new ApiException(422,'Mật khẩu cần 8–32 ký tự, gồm chữ và số.');
+        if ($new==='') throw new ApiException(422,'Hãy nhập mật khẩu mới.',['password'=>'Hãy nhập mật khẩu mới.']);
+        if (strlen($new)<8 || strlen($new)>32) throw new ApiException(422,'Mật khẩu từ 8 đến 32 ký tự.',['password'=>'Mật khẩu từ 8 đến 32 ký tự.']);
+        if (!preg_match('/[a-zA-Z]/',$new) || !preg_match('/[0-9]/',$new)) throw new ApiException(422,'Mật khẩu phải có cả chữ và số.',['password'=>'Mật khẩu phải có cả chữ và số.']);
         $q=$this->db->prepare('SELECT password FROM users WHERE id=? AND status=1'); $q->execute([$id]); $hash=$q->fetchColumn();
         if (!$hash || !password_verify($current,$hash)) throw new ApiException(422,'Mật khẩu hiện tại không đúng.');
+        if (password_verify($new,$hash)) throw new ApiException(422,'Mật khẩu mới phải khác mật khẩu hiện tại.');
         $q=$this->db->prepare('UPDATE users SET password=? WHERE id=? AND password=? AND status=1'); $q->execute([password_hash($new,PASSWORD_DEFAULT),$id,$hash]);
         if ($q->rowCount()!==1) throw new ApiException(409,'Thông tin đã thay đổi, vui lòng thử lại.');
     }

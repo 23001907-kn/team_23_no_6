@@ -1,0 +1,8 @@
+// Destructive fixture: use two servers sharing a disposable audit_ DB.
+const assert=require('node:assert/strict'),cp=require('node:child_process')
+const {TEST_API_URL:base,TEST_API_URL_2:other,TEST_MYSQL:mysql,TEST_DB:db,TEST_DB_PORT:port}=process.env
+if(!base||!other||!mysql||!db||!port||!db.startsWith('audit_'))throw Error('Set two isolated APIs and an audit_ DB')
+const sql=q=>cp.execFileSync(mysql,['--protocol=tcp','-h','127.0.0.1','-P',port,'-u','root','-N',db,'-e',q],{encoding:'utf8'}).trim()
+async function activate(base,token){const c=await fetch(`${base}/auth.php?action=csrf`),cookie=c.headers.get('set-cookie').split(';')[0],csrf=(await c.json()).data.token;return fetch(`${base}/account.php?action=activate`,{method:'POST',headers:{Cookie:cookie,'X-CSRF-Token':csrf,'Content-Type':'application/json'},body:JSON.stringify({token})})}
+async function main(){const email='audit-activate@example.test',token='c'.repeat(64);sql(`INSERT INTO users(email,password,name,status,activation_token,token_expired) SELECT '${email}',password,'Test',0,'${token}',NOW()+INTERVAL 1 DAY FROM users WHERE email='demo@example.test'`);try{const r=await Promise.all([activate(base,token),activate(other,token)]);assert.deepEqual(r.map(x=>x.status).sort(),[200,422]);assert.equal(sql(`SELECT CONCAT(status,'|',activation_token,'|',IF(token_expired IS NULL,'null','present')) FROM users WHERE email='${email}'`),'1||null');console.log('PASS: simultaneous activation consumes token exactly once')}finally{sql(`DELETE FROM users WHERE email='${email}'`)}}
+main().catch(e=>{console.error(e);process.exitCode=1})

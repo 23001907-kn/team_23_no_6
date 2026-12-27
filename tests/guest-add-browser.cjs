@@ -1,0 +1,6 @@
+// No15: guest adding a product should be redirected to login.
+const {chromium}=require(process.env.PLAYWRIGHT_CORE||'playwright-core')
+const url=process.env.TEST_WEB_URL,executablePath=process.env.TEST_BROWSER,password=process.env.TEST_DEMO_PASSWORD
+if(!url||!executablePath||!password)throw Error('Set isolated web URL, browser and demo password')
+async function main(){const b=await chromium.launch({executablePath,headless:true});try{const p=await b.newPage();await p.goto(url+'/shop?q=But');await p.getByLabel('Từ khóa').fill('Bút bi');await p.locator('.filter-panel').getByRole('button',{name:'Tìm kiếm',exact:true}).click();const original=new URL(p.url()).pathname+new URL(p.url()).search;await p.locator('.product-card').filter({hasText:'Bút bi'}).first().getByRole('button',{name:'Thêm vào giỏ'}).click();await p.waitForURL('**/login**',{timeout:5000});await p.locator('#login-account').fill('demo@example.test');await p.locator('#login-password').fill(password);await p.getByRole('button',{name:'Đăng nhập',exact:true}).click();await p.waitForURL(u=>u.pathname+u.search===original,{timeout:5000});console.log('PASS: guest add-to-cart redirects to login and returns to the same shop URL')}finally{await b.close()}}
+main().catch(e=>{console.error('FAIL: guest add-to-cart/login return flow',e.message);process.exitCode=1})
